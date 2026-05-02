@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Property Type</title>
+    
+</head>
+<body>
+    <h2>Add New Property Type</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <table>
+            {{ form.as_table }}
+        </table>
+        <button type="submit">Add Property Type</button>
+    </form>
+
+    <h2>List of Property Types</h2>
+    <table border="1" cellpadding="5">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Property Name</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for property in property_types %}
+            <tr>
+                <td>{{ property.id }}</td>
+                <td>{{ property.property_name }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="2">No property types added yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

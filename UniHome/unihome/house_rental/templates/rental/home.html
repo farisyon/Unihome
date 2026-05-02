@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>UniHome</title>
+</head>
+<body>
+    <h2>Welcome to UniHome</h2>
+    <a href="{% url 'add_role' %}">Add Role</a><br>
+    <a href="{% url 'list_role' %}">View Roles</a><br>
+    <a href="{% url 'add_university' %}">Add University</a><br>
+    
+    <a href="{% url 'add_user' %}">Add User</a><br>
+    
+    <a href="{% url 'add_property' %}">Add Property Type</a><br>
+    <a href="{% url 'add_furniture' %}">Add Furniture Type</a><br>
+    <a href="{% url 'add_facility' %}">Add Facility</a><br>
+    <a href="{% url 'add_house' %}">Add House</a><br>
+    <a href="{% url 'house_status' %}">Add House Status</a><br>
+    <a href="{% url 'station' %}">Add Station</a><br>
+    <a href="{% url 'admin_dashboard' %}">Admin Dashboard</a><br>
+    <a href="{% url 'user_dashboard' %}">Owner/Agent Dashboard</a><br>
+</body>
+</html>

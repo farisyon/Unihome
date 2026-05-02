@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Facility</title>
+
+</head>
+<body>
+    <h2>Add New Facility</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <table>
+            {{ form.as_table }}
+        </table>
+        <button type="submit">Add Facility</button>
+    </form>
+
+    <h2>List of Facilities</h2>
+    <table border="1" cellpadding="5">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Facility Name</th>
+                <th>Category</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for facility in facilities %}
+            <tr>
+                <td>{{ facility.id }}</td>
+                <td>{{ facility.facility_name }}</td>
+                <td>{{ facility.facility_category }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3">No facilities added yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

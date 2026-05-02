@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Furniture Type</title>
+    
+</head>
+<body>
+    <h2>Add New Furniture Type</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <table>
+            {{ form.as_table }}
+        </table>
+        <button type="submit">Add Furniture Type</button>
+    </form>
+
+    <h2>List of Furniture Types</h2>
+    <table border="1" cellpadding="5">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Furniture Name</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for furniture in furniture_types %}
+            <tr>
+                <td>{{ furniture.id }}</td>
+                <td>{{ furniture.furniture_name }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="2">No furniture types added yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

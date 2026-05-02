@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniHome | My Profile</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #1d61ff;
+            --primary-hover: #004ecc;
+            --bg-light: #f8fafc;
+            --white: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius-lg: 16px;
+            --radius-md: 8px;
+        }
+
+        body { 
+            font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+            background: var(--bg-light); 
+            color: var(--text-main); 
+            margin: 0; 
+            line-height: 1.5;
+        }
+        
+        /* --- Navbar --- */
+        .navbar { 
+            background: white; 
+            padding: 15px 10%; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            border-bottom: 1px solid var(--border); 
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { color: var(--primary-blue); font-weight: 800; font-size: 22px; text-decoration: none; }
+        .nav-links { display: flex; align-items: center; }
+        .nav-links a { margin-left: 20px; text-decoration: none; color: var(--text-muted); font-size: 14px; transition: 0.2s; }
+        .nav-links a:hover { color: var(--primary-blue); }
+
+        /* --- Layout --- */
+        .container { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
+        .profile-grid { display: grid; grid-template-columns: 320px 1fr; gap: 30px; }
+
+        /* --- Cards --- */
+        .card { 
+            background: white; 
+            border: 1px solid var(--border); 
+            border-radius: var(--radius-lg); 
+            padding: 25px; 
+            margin-bottom: 24px; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+        
+        .section-title { 
+            font-size: 18px; 
+            font-weight: 700; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 20px; 
+        }
+
+        /* --- Sidebar --- */
+        .profile-header { text-align: center; border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+        .avatar-circle { 
+            width: 100px; height: 100px; 
+            background: var(--primary-blue); color: white; 
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; 
+            font-size: 40px; margin: 0 auto 15px; position: relative; 
+        }
+        .camera-icon { 
+            position: absolute; bottom: 0; right: 0; 
+            background: white; border: 1px solid var(--border); 
+            padding: 6px; border-radius: 50%; font-size: 12px; color: var(--text-muted); 
+            cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .role-badge { background: #eff6ff; color: var(--primary-blue); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+        .stat-row { display: flex; justify-content: space-between; font-size: 14px; margin: 15px 0; }
+        .btn-view-saved { width: 100%; background: var(--primary-blue); color: white; border: none; padding: 12px; border-radius: var(--radius-md); font-weight: 600; cursor: pointer; margin-top: 15px; transition: 0.3s; }
+        .btn-view-saved:hover { background: var(--primary-hover); }
+        .btn-signout { width: 100%; background: white; border: 1px solid var(--border); padding: 12px; border-radius: var(--radius-md); margin-top: 10px; cursor: pointer; color: var(--text-muted); font-weight: 600; }
+
+        /* --- Personal Information Display --- */
+        .info-group { margin-bottom: 20px; }
+        .info-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+        .info-value { font-size: 15px; font-weight: 500; margin-top: 5px; display: flex; align-items: center; gap: 10px; }
+        
+        /* --- Edit Mode Styles --- */
+        .edit-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            margin-top: 5px;
+            box-sizing: border-box;
+            outline-color: var(--primary-blue);
+        }
+        .disabled-input { background-color: #f1f5f9; cursor: not-allowed; color: var(--text-muted); }
+        
+        .action-buttons { display: flex; gap: 12px; margin-top: 25px; }
+        .save-btn { background: var(--primary-blue); color: white; border: none; padding: 10px 20px; border-radius: var(--radius-md); font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        .cancel-btn { background: white; border: 1px solid var(--border); padding: 10px 20px; border-radius: var(--radius-md); cursor: pointer; font-weight: 600; color: var(--text-main); }
+
+        /* --- Preferences (Toggles) --- */
+        .toggle-row { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 15px; border-radius: 12px; margin-bottom: 12px; }
+        .switch { position: relative; display: inline-block; width: 42px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary-blue); }
+        input:checked + .slider:before { transform: translateX(18px); }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="#" class="logo">UniHome</a>
+    <div class="nav-links">
+        <a href="#"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="{% url 'house_list' %}">Houses</a>
+        <a href="{% url 'saved_house' %}"><i class="fa-regular fa-heart"></i> Saved Houses</a>
+        <a href="#" style="color: var(--primary-blue)"><b><i class="fa-regular fa-circle-user"></i> {{ user.user_name }}</b></a>
+    </div>
+</nav>
+
+<div class="container">
+    <h1 style="margin-bottom: 5px;">My Profile</h1>
+    {% if messages %}
+        {% for message in messages %}
+            <div style="padding: 15px; background-color: #dcfce7; color: #166534; border-radius: 8px; margin-bottom: 20px;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+    <p style="color: var(--text-muted); margin-top: 0; margin-bottom: 35px;">Manage your account settings and preferences</p>
+
+    <div class="profile-grid">
+        <div class="sidebar">
+            <div class="card">
+                <div class="profile-header">
+                    <div class="avatar-circle">
+                        {{ user.user_name|slice:":1" }}
+                        <div class="camera-icon"><i class="fa-solid fa-camera"></i></div>
+                    </div>
+                    <h3 style="margin: 10px 0 5px;">{{ user.user_name }}</h3>
+                    <span class="role-badge">{{ user.role.role_name }}</span>
+                </div>
+                
+                <div style="padding-top: 20px;">
+                    <b style="font-size: 12px; color: var(--text-muted); text-transform: uppercase;">Quick Stats</b>
+                    <div class="stat-row"><span>Saved Houses</span> <b>{{ saved_count }}</b></div>
+                    <div class="stat-row"><span>Account Type</span> <b>{{ user.role.role_name }}</b></div>
+                    <div class="stat-row"><span>Member Since</span> <b>2024</b></div>
+                    
+                    <button class="btn-view-saved" onclick="location.href='/saved_houses/'">View Saved Houses</button>
+                    <button class="btn-signout">Sign Out</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-info">
+            
+            <div class="card" id="info-card">
+                <div class="section-title">
+                    <span>Personal Information</span>
+                    <a href="javascript:void(0)" id="edit-trigger" onclick="toggleEdit()" style="font-size: 14px; color: var(--primary-blue); text-decoration: none;">
+                        <i class="fa-solid fa-pen"></i> Edit
+                    </a>
+                </div>
+
+                <div id="display-mode">
+                    <div class="info-group">
+                        <div class="info-label">Full Name</div>
+                        <div class="info-value">{{ user.user_name }}</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label">Email Address</div>
+                        <div class="info-value"><i class="fa-regular fa-envelope"></i> {{ user.user_email }}</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label">Account Type</div>
+                        <div class="info-value"><span class="role-badge">{{ user.role.role_name }}</span></div>
+                    </div>
+                </div>
+
+                <form id="edit-mode" style="display: none;" method="POST" action="{% url 'update_profile' %}">
+                    {% csrf_token %}
+                    <div class="info-group">
+                        <label class="info-label">Full Name</label>
+                        <input type="text" name="user_name" class="edit-input" value="{{ user.user_name }}">
+                    </div>
+                    <div class="info-group">
+                        <label class="info-label">Email Address</label>
+                        <input type="email" name="user_email" class="edit-input" value="{{ user.user_email }}">
+                    </div>
+                    <div class="info-group">
+                        <label class="info-label">Account Type</label>
+                        <input type="text" class="edit-input disabled-input" value="{{ user.role.role_name }}" disabled>
+                        <small style="color: var(--text-muted); font-size: 11px;">Account type cannot be changed</small>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button type="submit" class="save-btn"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+                        <button type="button" class="cancel-btn" onclick="toggleEdit()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="section-title">Preferences</div>
+                <div class="toggle-row">
+                    <div>
+                        <div style="font-weight: 600; font-size: 14px;">Email Notifications</div>
+                        <div style="font-size: 12px; color: var(--text-muted);">Receive updates about new properties</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                </div>
+                <div class="toggle-row">
+                    <div>
+                        <div style="font-weight: 600; font-size: 14px;">Price Alerts</div>
+                        <div style="font-size: 12px; color: var(--text-muted);">Get notified when prices change</div>
+                    </div>
+                    <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+                </div>
+                <div class="toggle-row">
+                    <div>
+                        <div style="font-weight: 600; font-size: 14px;">Newsletter</div>
+                        <div style="font-size: 12px; color: var(--text-muted);">Weekly property market insights</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleEdit() {
+        const displayDiv = document.getElementById('display-mode');
+        const editForm = document.getElementById('edit-mode');
+        const trigger = document.getElementById('edit-trigger');
+
+        if (editForm.style.display === 'none') {
+            // Show Form
+            displayDiv.style.display = 'none';
+            editForm.style.display = 'block';
+            trigger.style.visibility = 'hidden'; // Hide "Edit" link while editing
+        } else {
+            // Show Text
+            displayDiv.style.display = 'block';
+            editForm.style.display = 'none';
+            trigger.style.visibility = 'visible';
+        }
+    }
+</script>
+
+</body>
+</html>

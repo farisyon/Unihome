@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ house.house_name }} | UniHome Details</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    
+    <style>
+        :root {
+            --primary: #1d61ff;
+            --primary-dark: #0037a8;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --bg-light: #f9fafb;
+            --white: #ffffff;
+            --border: #e5e7eb;
+            --radius: 16px;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            margin: 0;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* --- Navigation --- */
+        header {
+            background: var(--white);
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo { font-size: 22px; font-weight: 800; color: var(--primary); text-decoration: none; }
+        nav a { margin-left: 20px; text-decoration: none; color: var(--text-main); font-weight: 500; font-size: 14px; }
+
+        /* --- Main Layout --- */
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 380px; /* Reference: Main content | Sidebar */
+            gap: 30px;
+        }
+
+        .back-link { grid-column: 1 / -1; margin-bottom: 10px; }
+        .back-link a { text-decoration: none; color: var(--text-muted); font-size: 14px; font-weight: 500; }
+
+        /* --- Left Column: Content --- */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+        }
+
+        .carousel {
+            position: relative;
+            height: 450px;
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 24px;
+            background: #000;
+        }
+
+        .slides img { width: 100%; height: 450px; object-fit: cover; display: none; }
+        .slides img.active { display: block; }
+        
+        .carousel button {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            background: rgba(255,255,255,0.8); border: none; width: 40px; height: 40px;
+            border-radius: 50%; cursor: pointer; z-index: 10; font-weight: bold;
+        }
+        .carousel .prev { left: 15px; }
+        .carousel .next { right: 15px; }
+
+        .section-title { font-size: 18px; font-weight: 700; margin: 0 0 15px 0; display: flex; align-items: center; gap: 10px; }
+        .badge-group { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+        .badge { background: #f3f4f6; color: var(--text-main); padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+
+        #map { height: 350px; border-radius: var(--radius); border: 1px solid var(--border); }
+
+        /* --- Right Column: Sidebar --- */
+        .sidebar { position: sticky; top: 100px; height: fit-content; }
+
+        .sidebar-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 24px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .price-large { font-size: 28px; font-weight: 800; color: var(--primary); margin: 0; }
+        .status-tag { 
+            background: #d1fae5; color: #065f46; font-size: 12px; font-weight: 700; 
+            padding: 4px 10px; border-radius: 6px; float: right; 
+        }
+
+        .info-table { width: 100%; margin: 20px 0; border-collapse: collapse; }
+        .info-table td { padding: 10px 0; font-size: 14px; border-bottom: 1px solid #f3f4f6; }
+        .info-table td:last-child { text-align: right; font-weight: 700; }
+
+        .person-info { display: flex; align-items: center; gap: 12px; margin-top: 15px; }
+        .person-info i { font-size: 20px; color: var(--primary); background: #eff6ff; padding: 10px; border-radius: 10px; }
+        .person-name { font-weight: 700; font-size: 15px; margin: 0; }
+        .person-email { font-size: 12px; color: var(--text-muted); margin: 0; }
+
+        .btn-contact {
+            width: 100%; background: var(--primary); color: white; border: none;
+            padding: 14px; border-radius: 12px; font-weight: 700; cursor: pointer;
+            margin-top: 20px; transition: 0.2s;
+        }
+        .btn-contact:hover { background: var(--primary-dark); }
+
+        @media (max-width: 992px) {
+            .container { grid-template-columns: 1fr; }
+            .sidebar { position: static; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="/house_list/" class="logo">UniHome</a>
+</header>
+
+<div class="container">
+    <div class="back-link">
+        <a href="/house_list/"><i class="fa-solid fa-arrow-left"></i> Back to listings</a>
+    </div>
+
+    <div class="main-content">
+        <div class="card">
+            <h1 style="margin: 0 0 10px 0; font-size: 28px;">{{ house.house_name }}</h1>
+            <p style="color: var(--text-muted); margin-bottom: 24px;"><i class="fa-solid fa-location-dot"></i> {{ house.city }}, Malaysia</p>
+
+            <div class="carousel">
+                <button class="nav prev" onclick="changeSlide(this, -1)">&#10094;</button>
+                <div class="slides">
+                    {% for img in house.images.all %}
+                        <img src="{{ img.image.url }}" class="slide {% if forloop.first %}active{% endif %}">
+                    {% empty %}
+                        <img src="https://via.placeholder.com/800x450?text=No+Image+Available" class="slide active">
+                    {% endfor %}
+                </div>
+                <button class="nav next" onclick="changeSlide(this, 1)">&#10095;</button>
+            </div>
+
+            <div class="section-title"><i class="fa-solid fa-circle-info"></i> Description</div>
+            <p>{{ house.description }}</p>
+
+            <div class="badge-group">
+                <span class="badge"><i class="fa-solid fa-building"></i> {{ house.property_type }}</span>
+                <span class="badge"><i class="fa-solid fa-bed"></i> {{ house.room_number }} Rooms</span>
+                <span class="badge"><i class="fa-solid fa-ruler-combined"></i> {{ house.size }} sqft</span>
+                {% if house.near_university %}<span class="badge">🎓 Near Campus</span>{% endif %}
+            </div>
+        </div>
+
+        {% if house.facilities.all %}
+        <div class="card">
+            <div class="section-title"><i class="fa-solid fa-star"></i> Facilities</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                {% for facility in house.facilities.all %}
+                    <div style="font-size: 14px; color: var(--text-main);"><i class="fa-solid fa-check" style="color: #10b981;"></i> {{ facility.facility_name }}</div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <div class="section-title"><i class="fa-solid fa-map-location-dot"></i> Location</div>
+            <div id="map"></div>
+        </div>
+    </div>
+
+    <aside class="sidebar">
+        <div class="sidebar-card">
+            <span class="status-tag">ACTIVE</span>
+            <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 5px;">Monthly Rental</p>
+            <h2 class="price-large">RM {{ house.price }}</h2>
+            
+            <table class="info-table">
+                <tr><td>Property ID</td><td>#{{ house.id }}</td></tr>
+                <tr><td>Type</td><td>{{ house.property_type }}</td></tr>
+                <tr><td>Status</td><td style="color: #10b981;">Active</td></tr>
+            </table>
+        </div>
+
+        <div class="sidebar-card">
+            <div class="section-title" style="font-size: 15px;"><i class="fa-solid fa-user-tie"></i> Owner Information</div>
+            <div class="person-info">
+                <i class="fa-solid fa-user"></i>
+                <div>
+                    <p class="person-name">Jane Owner</p>
+                    <p class="person-email">owner@unihome.com</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-card">
+            <div class="section-title" style="font-size: 15px;"><i class="fa-solid fa-headset"></i> Agent Information</div>
+            <div class="person-info">
+                <i class="fa-solid fa-id-badge"></i>
+                <div>
+                    <p class="person-name">John Agent</p>
+                    <p class="person-email">agent@unihome.com</p>
+                </div>
+            </div>
+            <button class="btn-contact"><i class="fa-solid fa-paper-plane"></i> Contact Agent</button>
+        </div>
+    </aside>
+</div>
+
+<script>
+function changeSlide(button, direction) {
+    const carousel = button.closest('.carousel');
+    const slides = carousel.querySelectorAll('.slide');
+    if (slides.length <= 1) return;
+    let currentIndex = Array.from(slides).findIndex(slide => slide.classList.contains('active'));
+    slides[currentIndex].classList.remove('active');
+    currentIndex = (currentIndex + direction + slides.length) % slides.length;
+    slides[currentIndex].classList.add('active');
+}
+</script>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+const lat = parseFloat('{{ house.latitude|default:"0" }}');
+const lng = parseFloat('{{ house.longitude|default:"0" }}');
+
+if (lat !== 0 && lng !== 0) {
+    const map = L.map('map').setView([lat, lng], 15);
+    L.tileLayer('https://api.mapbox.com/styles/v1/{id}/tiles/{z}/{x}/{y}?access_token=YOUR_TOKEN', {
+    id: 'mapbox/streets-v11',
+    tileSize: 512,
+    zoomOffset: -1,
+    attribution: '© OpenStreetMap contributors'
+}).addTo(map);
+    L.marker([lat, lng]).addTo(map).bindPopup("<b>{{ house.house_name|escapejs }}</b>").openPopup();
+} else {
+    document.getElementById('map').innerHTML = "<p style='padding: 20px; text-align: center;'>Location coordinates not set.</p>";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Dashboard</title>
+</head>
+<body>
+
+<h1>View Houses by Agent / Owner</h1>
+
+<form method="post">
+    {% csrf_token %}
+    <label>Select Agent / Owner:</label>
+    <select name="user_id" required>
+        <option value="">-- Select --</option>
+        {% for user in owners_agents %}
+            <option value="{{ user.id }}"
+                {% if selected_user and selected_user.id == user.id %}selected{% endif %}>
+                {{ user.user_name }} ({{ user.role.role_name }})
+            </option>
+        {% endfor %}
+    </select>
+    <button type="submit">View</button>
+</form>
+
+<hr>
+
+{% if houses %}
+    <h2>Houses by {{ selected_user.user_name }}</h2>
+
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>House Name</th>
+            <th>City</th>
+            <th>Price</th>
+            <th>Rooms</th>
+        </tr>
+
+        {% for house in houses %}
+        <tr>
+            <td>{{ house.house_name }}</td>
+            <td>{{ house.city }}</td>
+            <td>RM {{ house.price }}</td>
+            <td>{{ house.room_number }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+{% elif selected_user %}
+    <p>No houses found for this agent/owner.</p>
+{% endif %}
+
+</body>
+</html>

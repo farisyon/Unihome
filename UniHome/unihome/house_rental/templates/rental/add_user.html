@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add User</title>
+</head>
+<body>
+    <h2>{% if editing %}Update User{% else %}Add New User{% endif %}</h2>
+
+<form method="POST">
+    {% csrf_token %}
+    <table>
+        <tr>
+            <td>{{ form.user_name.label_tag }}</td>
+            <td>{{ form.user_name }}</td>
+        </tr>
+        <tr>
+            <td>{{ form.user_email.label_tag }}</td>
+            <td>{{ form.user_email }}</td>
+        </tr>
+        <tr>
+            <td>{{ form.user_password.label_tag }}</td>
+            <td>{{ form.user_password }}</td>
+        </tr>
+        <tr>
+            <td>{{ form.user_phone.label_tag }}</td>
+            <td>{{ form.user_phone }}</td>
+        </tr>
+        <tr>
+            <td>{{ form.role.label_tag }}</td>
+            <td>{{ form.role }}</td>
+        </tr>
+        <tr id="university-row" style="display:none;">
+            <td>{{ form.university.label_tag }}</td>
+            <td>{{ form.university }}</td>
+        </tr>
+    </table>
+    <button type="submit">{% if editing %}Update User{% else %}Add User{% endif %}</button>
+</form>
+
+    <hr>
+
+    <h2>List of Users</h2>
+    <table border="1" cellpadding="5">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Role</th>
+                <th>University</th>
+                <th>Verified</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ user.id }}</td>
+                <td>{{ user.user_name }}</td>
+                <td>{{ user.user_email }}</td>
+                <td>{{ user.user_phone }}</td>
+                <td>{{ user.role.role_name }}</td>
+                <td>{% if user.university %}{{ user.university.name }}{% else %}-{% endif %}</td>
+                <td>{{ user.is_verified|yesno:"Yes,No" }}</td>
+                <td>
+                    <!-- Toggle Verification -->
+                    <form action="{% url 'verify_user' user.id %}" method="POST" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit">
+                            {% if user.is_verified %}Unverify{% else %}Verify{% endif %}
+                        </button>
+                    </form>
+
+                    <!-- Edit User -->
+                    <a href="{% url 'update_user' user.id %}">
+                        <button type="button">Edit</button>
+                    </a>
+
+                    <!-- Delete User -->
+                    <form action="{% url 'delete_user' user.id %}" method="POST" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" onclick="return confirm('Delete this user?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8">No users added yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- JS to toggle university dropdown for students -->
+    <script>
+        const roleSelect = document.getElementById("id_role");
+        const universityRow = document.getElementById("university-row");
+
+        function toggleUniversity() {
+            const selectedText = roleSelect.options[roleSelect.selectedIndex].text;
+            if (selectedText.toLowerCase() === "student") {
+                universityRow.style.display = "";
+            } else {
+                universityRow.style.display = "none";
+                document.getElementById("id_university").selectedIndex = 0;
+            }
+        }
+
+        roleSelect.addEventListener("change", toggleUniversity);
+        toggleUniversity(); // initial check
+    </script>
+</body>
+</html>

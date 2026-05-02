@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniHome | Select Role</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #1d61ff;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --bg-light: #aad5ff;
+            --white: #ffffff;
+            --radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: var(--primary);
+            color: var(--text-main);
+        }
+
+        .container {
+            text-align: center;
+            width: 100%;
+            max-width: 800px;
+            padding: 20px;
+        }
+
+        h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+        }
+
+        p {
+            margin-bottom: 40px;
+            color: #ffffff;
+        }
+
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 20px;
+        }
+
+        .role-grid a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .role-card {
+            background: var(--white);
+            padding: 30px 20px;
+            border-radius: var(--radius);
+            border: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .role-card i {
+            font-size: 24px;
+            color: var(--primary);
+            background: #eff6ff;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            transition: var(--transition);
+        }
+
+        .role-card span {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        /* Hover Effects */
+        .role-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(29, 97, 255, 0.1);
+        }
+
+        .role-card:hover i {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        /* For mobile responsiveness */
+        @media (max-width: 480px) {
+            .role-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Welcome to UniHome</h2>
+    <p>Please select your role to continue to login</p>
+
+    <div class="role-grid">
+        <a href="{% url 'login' %}?role=1">
+            <div class="role-card">
+                <i class="fa-solid fa-user-shield"></i>
+                <span>Admin</span>
+            </div>
+        </a>
+
+        <a href="{% url 'login' %}?role=2">
+            <div class="role-card">
+                <i class="fa-solid fa-house-user"></i>
+                <span>Owner</span>
+            </div>
+        </a>
+
+        <a href="{% url 'login' %}?role=3">
+            <div class="role-card">
+                <i class="fa-solid fa-user-tie"></i>
+                <span>Agent</span>
+            </div>
+        </a>
+
+        <a href="{% url 'login' %}?role=4">
+            <div class="role-card">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>Student</span>
+            </div>
+        </a>
+    </div>
+</div>
+
+</body>
+</html>

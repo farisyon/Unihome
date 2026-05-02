@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Role List</title>
+</head>
+<body>
+    <h2>All Roles</h2>
+    <ul>
+        {% for role in roles %}
+            <li>{{ role.role_name }}</li>
+        {% empty %}
+            <li>No roles found.</li>
+        {% endfor %}
+    </ul>
+    <a href="{% url 'add_role' %}">Add New Role</a>
+</body>
+</html>

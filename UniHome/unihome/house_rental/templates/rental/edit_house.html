@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit House</title>
+    <style>
+        .hidden { display: none; }
+        table { border-collapse: collapse; width: 100%; }
+        table td, table th { padding: 5px; border: 1px solid #ccc; text-align: left; }
+        img { margin: 2px; }
+        .badge { background-color: #a0e7e5; padding: 2px 6px; border-radius: 4px; font-size: 12px; display: inline-block; margin: 2px 0; }
+        button, a { padding: 4px 8px; margin: 2px; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<h2>Edit House: {{ house.house_name }}</h2>
+
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <!-- Main Form Fields -->
+    <table>
+        {{ form.as_table }}
+    </table>
+
+    <h3>Nearby Locations</h3>
+
+    <!-- Near University -->
+    <div>
+        <label>
+            <input type="checkbox"
+                   id="near_university_checkbox"
+                   name="near_university"
+                   {% if house.near_university %}checked{% endif %}>
+            Near University
+        </label>
+
+        <select id="university_dropdown" class="hidden" name="university_id">
+            <option value="">Select University</option>
+            {% for u in universities %}
+                <option value="{{ u.id }}"
+                    {% if house.university and house.university.id == u.id %}selected{% endif %}>
+                    {{ u.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <br>
+
+    <!-- Near LRT -->
+    <div>
+        <label>
+            <input type="checkbox"
+                   id="near_lrt_checkbox"
+                   name="near_lrt"
+                   {% if house.near_lrt %}checked{% endif %}>
+            Near LRT
+        </label>
+
+        <select id="lrt_dropdown" class="hidden" name="lrt_id">
+            <option value="">Select LRT Station</option>
+            {% for l in lrts %}
+                <option value="{{ l.id }}"
+                    {% if house.lrt and house.lrt.id == l.id %}selected{% endif %}>
+                    {{ l.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <br>
+
+    <!-- Near Bus Stop -->
+    <div>
+        <label>
+            <input type="checkbox"
+                   name="near_bus_stop"
+                   {% if house.near_bus_stop %}checked{% endif %}>
+            Near Bus Stop
+        </label>
+    </div>
+
+    <br>
+
+    <!-- Near Food -->
+    <div>
+        <label>
+            <input type="checkbox"
+                   name="near_food"
+                   {% if house.near_food %}checked{% endif %}>
+            Near Food
+        </label>
+    </div>
+
+    <br>
+
+    <!-- House Images -->
+    <p>
+        <label>Upload Additional Images:</label><br>
+        <input type="file" name="images" multiple>
+    </p>
+
+    <p>Existing Images:</p>
+    <div>
+        {% for img in house.images.all %}
+            <img src="{{ img.image.url }}" width="60">
+        {% empty %}
+            No existing images
+        {% endfor %}
+    </div>
+
+    <br>
+
+    <button type="submit">Update House</button>
+    <a href="{% url 'agent_dashboard' %}">Cancel</a>
+</form>
+
+<script>
+    // Show/hide dropdowns based on checkbox
+    const uniCheckbox = document.getElementById('near_university_checkbox');
+    const lrtCheckbox = document.getElementById('near_lrt_checkbox');
+
+    const uniDropdown = document.getElementById('university_dropdown');
+    const lrtDropdown = document.getElementById('lrt_dropdown');
+
+    function toggleDropdown(checkbox, dropdown) {
+        dropdown.classList.toggle('hidden', !checkbox.checked);
+    }
+
+    uniCheckbox.addEventListener('change', () => toggleDropdown(uniCheckbox, uniDropdown));
+    lrtCheckbox.addEventListener('change', () => toggleDropdown(lrtCheckbox, lrtDropdown));
+
+    // Initialize dropdown visibility on page load
+    toggleDropdown(uniCheckbox, uniDropdown);
+    toggleDropdown(lrtCheckbox, lrtDropdown);
+</script>
+
+</body>
+</html>

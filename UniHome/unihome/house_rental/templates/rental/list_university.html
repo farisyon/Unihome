@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>List of Universities</title>
+   
+</head>
+<body>
+    <h2>Universities</h2>
+    <table border="1" cellpadding="5">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Latitude</th>
+                <th>Longitude</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for uni in universities %}
+            <tr>
+                <td>{{ uni.id }}</td>
+                <td>{{ uni.name }}</td>
+                <td>{{ uni.latitude }}</td>
+                <td>{{ uni.longitude }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No universities added yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="{% url 'add_university' %}">Add New University</a>
+</body>
+</html>

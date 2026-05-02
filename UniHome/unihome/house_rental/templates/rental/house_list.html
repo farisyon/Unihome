@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniHome | House Listings</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-blue: #1d61ff;
+            --primary-dark: #0037a8;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --bg-light: #f9fafb;
+            --white: #ffffff;
+            --radius-lg: 20px;
+            --radius-md: 12px;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            padding: 20px 0 120px 0;
+            text-align: center;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+            max-width: 1400px;
+            margin: 0 auto 60px;
+        }
+
+        .logo { font-size: 24px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+        .nav-links a { color: rgba(255, 255, 255, 0.8); text-decoration: none; margin: 0 15px; font-weight: 500; }
+        .profile-link { color: rgba(255, 255, 255, 0.8); text-decoration: none; margin: 0 15px; font-weight: 500; }
+        .hero-title { font-size: 2.8rem; margin: 0 0 10px; font-weight: 700; }
+
+        /* --- SEARCH BAR --- */
+        .search-container {
+            max-width: 900px;
+            margin: -45px auto 40px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .search-card {
+            background: var(--white);
+            padding: 12px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .search-group {
+            display: flex;
+            align-items: center;
+            background: #f3f4f6;
+            padding: 12px 15px;
+            border-radius: var(--radius-md);
+        }
+
+        .search-group i { color: var(--primary-blue); margin-right: 10px; }
+        .search-group input { background: none; border: none; width: 100%; outline: none; font-size: 15px; }
+
+        .filter-trigger-btn {
+            background: var(--white);
+            border: 1px solid #e5e7eb;
+            height: 48px;
+            padding: 0 20px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        .search-btn {
+            background: var(--text-main);
+            color: var(--white);
+            border: none;
+            height: 48px;
+            padding: 0 30px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* --- PROPERTY GRID --- */
+        .main-content { max-width: 1200px; margin: 0 auto; padding: 20px 20px 80px; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: transform 0.3s;
+            cursor: pointer;
+            border: 1px solid #f1f5f9;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+
+        .carousel { position: relative; height: 240px; }
+        .slides img { width: 100%; height: 240px; object-fit: cover; display: none; }
+        .slides img.active { display: block; }
+        
+        .status-badge {
+            position: absolute; top: 15px; left: 15px;
+            background: #10b981; color: white;
+            padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;
+        }
+
+        .heart-btn {
+            position: absolute; top: 15px; right: 15px;
+            background: white; border: none; width: 34px; height: 34px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .card-body { padding: 20px; }
+        .price-text { font-size: 20px; font-weight: 800; color: var(--primary-blue); margin: 10px 0; }
+        .card-footer {
+            display: flex; justify-content: space-between; align-items: center;
+            border-top: 1px solid #f1f5f9; padding-top: 15px; margin-top: 15px;
+            font-size: 13px; color: var(--text-muted);
+        }
+
+        /* --- MODAL --- */
+        .modal {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+            z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background: white; padding: 30px; border-radius: 24px;
+            width: 90%; max-width: 550px; max-height: 85vh; overflow-y: auto;
+        }
+        .modal-header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .filter-section { margin-bottom: 20px; }
+        .filter-section label { display: block; font-weight: 700; margin-bottom: 10px; font-size: 14px; }
+        
+        select, input[type="number"] {
+            width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #e5e7eb; outline: none; box-sizing: border-box;
+        }
+        .flex-row { display: flex; gap: 10px; }
+        .flex-row > div { flex: 1; }
+
+        .apply-btn {
+            width: 100%; background: var(--primary-blue); color: white; border: none;
+            padding: 15px; border-radius: 12px; font-weight: 700; cursor: pointer; margin-top: 10px;
+        }
+
+        .heart-btn i.fa-solid {
+            color: #ff4d4d; /* Red color for saved houses */
+        }
+
+        .heart-btn:hover {
+            transform: scale(1.1);
+            transition: transform 0.2s;
+        }
+    </style>
+</head>
+<body>
+
+<div class="hero">
+    <header class="navbar">
+        <div class="logo">UniHome</div>
+        <nav class="nav-links">
+            <a href="#"><i class="fa-solid fa-house"></i> Home</a>
+            <a href="#">Houses</a>
+            <a href="{% url 'saved_house' %}"><i class="fa-regular fa-heart"></i> Saved Houses</a>
+        </nav>
+        <div style="font-size: 16px;">
+            <a class="profile-link" href="{% url 'profile' %}"><i class="fa-regular fa-user"></i>User</a>
+        </div>
+    </header>
+    <h1 class="hero-title">Find Your Perfect Home</h1>
+</div>
+
+<div class="search-container">
+    <form method="GET" action="/house_list/" id="filterForm">
+        <div class="search-card">
+            <div class="search-group">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" name="city" placeholder="Search by location, keyword, or property name..." value="{{ selected.city|default:'' }}">
+            </div>
+
+            <button type="button" id="filterBtn" class="filter-trigger-btn">
+                <i class="fa-solid fa-sliders"></i> Filters
+            </button>
+
+            <button type="submit" class="search-btn">Search</button>
+        </div>
+
+        <div id="filterModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 style="margin:0">Filters</h3>
+                    <span class="close" style="cursor:pointer; font-size:24px;">&times;</span>
+                </div>
+
+                <div class="flex-row filter-section">
+                    <div>
+                        <label>Property Type</label>
+                        <select name="property_type">
+                            <option value="">All Types</option>
+                            {% for pt in property_types %}
+                                <option value="{{ pt.id }}" {% if selected.property_type == pt.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ pt.property_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label>Bedrooms</label>
+                        <select name="room_number">
+                            <option value="">Any</option>
+                            <option value="1" {% if selected.room_number == "1" %}selected{% endif %}>1 Bed</option>
+                            <option value="2" {% if selected.room_number == "2" %}selected{% endif %}>2 Beds</option>
+                            <option value="3" {% if selected.room_number == "3" %}selected{% endif %}>3 Beds</option>
+                            <option value="4" {% if selected.room_number == "4" %}selected{% endif %}>4 Beds</option>
+                            <option value="5" {% if selected.room_number == "5" %}selected{% endif %}>5+ Beds</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <label>Price Range (RM)</label>
+                    <div class="flex-row">
+                        <input type="number" name="price_min" placeholder="Min Price" value="{{ selected.price_min }}">
+                        <input type="number" name="price_max" placeholder="Max Price" value="{{ selected.price_max }}">
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <label>Floor Size (sqft)</label>
+                    <div class="flex-row">
+                        <input type="number" name="size_min" placeholder="Min sqft" value="{{ selected.size_min }}">
+                        <input type="number" name="size_max" placeholder="Max sqft" value="{{ selected.size_max }}">
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <label>Furnishing Status</label>
+                    <select name="furniture_type">
+                        <option value="">All Furnishing</option>
+                        {% for ft in furniture_types %}
+                            <option value="{{ ft.id }}" {% if selected.furniture_type == ft.id|stringformat:"s" %}selected{% endif %}>
+                                {{ ft.furniture_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-section">
+                    <label>Facilities</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px;">
+                        {% for f in facilities %}
+                            <label style="font-weight: 400; display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" name="facility" value="{{ f.id }}" 
+                                {% if f.id|stringformat:"s" in selected_facilities %}checked{% endif %}>
+                                {{ f.facility_name }}
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <button type="submit" class="apply-btn">Apply Filters</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<main class="main-content">
+    <p style="color: var(--text-muted); margin-bottom: 20px;">Showing <b>{{ houses|length }}</b> properties</p>
+    
+    <div class="grid">
+        {% for house in houses %}
+        <div class="card" onclick="location.href='/house/{{ house.id }}/'">
+            <div class="carousel">
+                <button class="heart-btn" onclick="toggleFavorite(this, '{{ house.id }}'); event.stopPropagation();">
+                    <i class="fa-regular fa-heart"></i>
+                </button>
+                <div class="slides">
+                    {% for img in house.images.all %}
+                        <img src="{{ img.image.url }}" class="slide {% if forloop.first %}active{% endif %}">
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card-body">
+                <h3 style="margin:0; font-size: 18px;">{{ house.house_name }}</h3>
+                <p class="price-text">RM {{ house.price }}</p>
+                <p style="font-size: 14px; color: var(--text-muted);"><i class="fa-solid fa-location-dot"></i> {{ house.city }}</p>
+                
+                <div class="card-footer">
+                    <span>Type: <b>{{ house.property_type }}</b></span>
+                    <span>
+                        {% if house.user.role.role_name == "Owner" %}
+                            Owner : <b>{{ house.user.user_name }}</b>
+                        {% elif house.user.role.role_name == "Agent" %}
+                            Agent : <b>{{ house.user.user_name }}</b>
+                        {% else %}
+                            Posted by : <b>{{ house.user.user_name }}</b>
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+            <p>No houses found.</p>
+        {% endfor %}
+    </div>
+</main>
+
+<script>
+    const modal = document.getElementById("filterModal");
+    const btn = document.getElementById("filterBtn");
+    const closeBtn = document.querySelector(".close");
+
+    btn.onclick = () => modal.style.display = "flex";
+    closeBtn.onclick = () => modal.style.display = "none";
+    window.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
+
+    function toggleFavorite(btn, houseId) {
+    const icon = btn.querySelector('i');
+    
+    // We use fetch to talk to Django without refreshing
+    fetch(`/toggle-bookmark/${houseId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}', // Needed for Django security
+        }
+    })
+    .then(response => {
+        if (response.status === 401) {
+            alert("Please login to save houses!");
+            return;
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.status === 'added') {
+            icon.classList.replace('fa-regular', 'fa-solid');
+            icon.style.color = '#ff4d4d'; // Turns red
+        } else if (data.status === 'removed') {
+            icon.classList.replace('fa-solid', 'fa-regular');
+            icon.style.color = ''; // Returns to default
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
+</script>
+
+</body>
+</html>

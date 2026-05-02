@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin: Verify Users</title>
+</head>
+<body>
+
+<a href="/admin_panel/dashboard/">⬅ Back to Admin Dashboard</a>
+
+<h1>Admin: User Verification</h1>
+
+<form method="post">
+    {% csrf_token %}
+
+    <!-- TAB 1: Owner / Agent -->
+    <h2>Owners & Agents</h2>
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Verified</th>
+        </tr>
+        {% for user in owners_agents %}
+        <tr>
+            <td>{{ user.user_name }}</td>
+            <td>{{ user.user_email }}</td>
+            <td>{{ user.role.role_name }}</td>
+            <td>
+                <select name="verify_{{ user.id }}">
+                    <option value="True" {% if user.is_verified %}selected{% endif %}>Verified</option>
+                    <option value="False" {% if not user.is_verified %}selected{% endif %}>Unverified</option>
+                </select>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <br>
+
+    <!-- TAB 2: Students -->
+    <h2>Students</h2>
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Verified</th>
+        </tr>
+        {% for user in students %}
+        <tr>
+            <td>{{ user.user_name }}</td>
+            <td>{{ user.user_email }}</td>
+            <td>{{ user.role.role_name }}</td>
+            <td>
+                <select name="verify_{{ user.id }}">
+                    <option value="True" {% if user.is_verified %}selected{% endif %}>Verified</option>
+                    <option value="False" {% if not user.is_verified %}selected{% endif %}>Unverified</option>
+                </select>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <br>
+    <button type="submit">Update Verification</button>
+
+</form>
+
+</body>
+</html>

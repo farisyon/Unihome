@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniHome | Saved Houses</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-blue: #1d61ff;
+            --primary-dark: #0037a8;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --bg-light: #f9fafb;
+            --white: #ffffff;
+            --radius-lg: 20px;
+            --radius-md: 12px;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+        }
+
+        .header-section {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            padding: 40px 5%;
+            text-align: center;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto 30px;
+        }
+
+        .logo { font-size: 24px; font-weight: 800; text-decoration: none; color: white; }
+        .nav-links a { color: rgba(255, 255, 255, 0.8); text-decoration: none; margin-left: 20px; font-weight: 500; }
+
+        .main-content { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+
+        /* Reuse your Grid and Card styles */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: transform 0.3s;
+            cursor: pointer;
+            border: 1px solid #f1f5f9;
+            position: relative;
+        }
+
+        .card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+
+        .carousel { position: relative; height: 200px; }
+        .carousel img { width: 100%; height: 100%; object-fit: cover; }
+
+        .remove-btn {
+            position: absolute; top: 15px; right: 15px;
+            background: #ff4d4d; color: white; border: none;
+            width: 34px; height: 34px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; z-index: 10;
+        }
+
+        .card-body { padding: 20px; }
+        .price-text { font-size: 20px; font-weight: 800; color: var(--primary-blue); margin: 10px 0; }
+        
+        .card-footer {
+            display: flex; justify-content: space-between; align-items: center;
+            border-top: 1px solid #f1f5f9; padding-top: 15px; margin-top: 15px;
+            font-size: 13px; color: var(--text-muted);
+        }
+
+        .empty-state {
+            text-align: center; padding: 100px 20px;
+        }
+        .empty-state i { font-size: 60px; color: #e5e7eb; margin-bottom: 20px; }
+        .btn-browse {
+            display: inline-block; background: var(--primary-blue); color: white;
+            padding: 12px 25px; border-radius: 10px; text-decoration: none; margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header-section">
+    <nav class="navbar">
+        <a href="/" class="logo">UniHome</a>
+        <div class="nav-links">
+            <a href="/house_list/"><i class="fa-solid fa-house"></i> All Houses</a>
+            <a href="#"><i class="fa-regular fa-circle-user"></i> My Profile</a>
+        </div>
+    </nav>
+    <h1>Your Saved Houses</h1>
+    <p>Properties you are interested in</p>
+</div>
+
+<main class="main-content">
+    {% if houses %}
+    <div class="grid">
+        {% for house in houses %}
+        <div class="card" id="house-card-{{ house.id }}" onclick="location.href='/house/{{ house.id }}/'">
+            <button class="remove-btn" onclick="event.stopPropagation(); removeSaved('{{ house.id }}')">
+                <i class="fa-solid fa-trash-can"></i>
+            </button>
+            
+            <div class="carousel">
+                {% with house.images.all|first as main_img %}
+                    <img src="{{ main_img.image.url }}" alt="{{ house.house_name }}">
+                {% endwith %}
+            </div>
+
+            <div class="card-body">
+                <h3 style="margin:0; font-size: 18px;">{{ house.house_name }}</h3>
+                <p class="price-text">RM {{ house.price }}</p>
+                <p style="font-size: 14px; color: var(--text-muted);"><i class="fa-solid fa-location-dot"></i> {{ house.city }}</p>
+                
+                <div class="card-footer">
+                    <span>Type: <b>{{ house.property_type.property_name }}</b></span>
+                    <span>
+                        {% if house.user.role.role_name == "Owner" %}
+                            Owner : <b>{{ house.user.user_name }}</b>
+                        {% else %}
+                            Agent : <b>{{ house.user.user_name }}</b>
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fa-regular fa-heart"></i>
+        <h2>No saved houses yet</h2>
+        <p>Start browsing and save your favorite student homes!</p>
+        <a href="/house_list/" class="btn-browse">Browse Houses</a>
+    </div>
+    {% endif %}
+</main>
+
+<script>
+    function removeSaved(houseId) {
+        if (confirm("Remove this house from your saved list?")) {
+            fetch(`/toggle-bookmark/${houseId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'removed') {
+                    const card = document.getElementById(`house-card-${houseId}`);
+                    card.style.opacity = '0';
+                    setTimeout(() => {
+                        card.remove();
+                        // Reload if no cards left to show empty state
+                        if (document.querySelectorAll('.card').length === 0) {
+                            location.reload();
+                        }
+                    }, 300);
+                }
+            });
+        }
+    }
+</script>
+
+</body>
+</html>
